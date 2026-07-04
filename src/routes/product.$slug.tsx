@@ -42,7 +42,7 @@ export const Route = createFileRoute("/product/$slug")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
+  const { product } = Route.useLoaderData() as { product: Product };
   const cart = useCart();
   const wl = useWishlist();
   const category = getCategory(product.category);
