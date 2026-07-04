@@ -20,6 +20,8 @@ import { Route as ShopCategoryRouteImport } from './routes/shop.$category'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
 import { Route as IngredientsSlugRouteImport } from './routes/ingredients.$slug'
+import { Route as AuthSignupRouteImport } from './routes/auth.signup'
+import { Route as AuthLoginRouteImport } from './routes/auth.login'
 
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
@@ -76,6 +78,16 @@ const IngredientsSlugRoute = IngredientsSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => IngredientsRoute,
 } as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/auth/signup',
+  path: '/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -85,6 +97,8 @@ export interface FileRoutesByFullPath {
   '/quiz': typeof QuizRoute
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
   '/ingredients/$slug': typeof IngredientsSlugRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -98,6 +112,8 @@ export interface FileRoutesByTo {
   '/quiz': typeof QuizRoute
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
   '/ingredients/$slug': typeof IngredientsSlugRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -112,6 +128,8 @@ export interface FileRoutesById {
   '/quiz': typeof QuizRoute
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/signup': typeof AuthSignupRoute
   '/ingredients/$slug': typeof IngredientsSlugRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/product/$slug': typeof ProductSlugRoute
@@ -127,6 +145,8 @@ export interface FileRouteTypes {
     | '/quiz'
     | '/shop'
     | '/wishlist'
+    | '/auth/login'
+    | '/auth/signup'
     | '/ingredients/$slug'
     | '/order-success/$orderId'
     | '/product/$slug'
@@ -140,6 +160,8 @@ export interface FileRouteTypes {
     | '/quiz'
     | '/shop'
     | '/wishlist'
+    | '/auth/login'
+    | '/auth/signup'
     | '/ingredients/$slug'
     | '/order-success/$orderId'
     | '/product/$slug'
@@ -153,6 +175,8 @@ export interface FileRouteTypes {
     | '/quiz'
     | '/shop'
     | '/wishlist'
+    | '/auth/login'
+    | '/auth/signup'
     | '/ingredients/$slug'
     | '/order-success/$orderId'
     | '/product/$slug'
@@ -167,6 +191,8 @@ export interface RootRouteChildren {
   QuizRoute: typeof QuizRoute
   ShopRoute: typeof ShopRouteWithChildren
   WishlistRoute: typeof WishlistRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthSignupRoute: typeof AuthSignupRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
   ProductSlugRoute: typeof ProductSlugRoute
 }
@@ -250,6 +276,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IngredientsSlugRouteImport
       parentRoute: typeof IngredientsRoute
     }
+    '/auth/signup': {
+      id: '/auth/signup'
+      path: '/auth/signup'
+      fullPath: '/auth/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -283,6 +323,8 @@ const rootRouteChildren: RootRouteChildren = {
   QuizRoute: QuizRoute,
   ShopRoute: ShopRouteWithChildren,
   WishlistRoute: WishlistRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthSignupRoute: AuthSignupRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
   ProductSlugRoute: ProductSlugRoute,
 }
