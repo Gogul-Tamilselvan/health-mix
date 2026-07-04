@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as IngredientsRouteImport } from './routes/ingredients'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
@@ -28,6 +29,11 @@ const WishlistRoute = WishlistRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IngredientsRoute = IngredientsRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/ingredients': typeof IngredientsRouteWithChildren
+  '/quiz': typeof QuizRoute
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
   '/ingredients/$slug': typeof IngredientsSlugRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/ingredients': typeof IngredientsRouteWithChildren
+  '/quiz': typeof QuizRoute
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
   '/ingredients/$slug': typeof IngredientsSlugRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/ingredients': typeof IngredientsRouteWithChildren
+  '/quiz': typeof QuizRoute
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
   '/ingredients/$slug': typeof IngredientsSlugRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/ingredients'
+    | '/quiz'
     | '/shop'
     | '/wishlist'
     | '/ingredients/$slug'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/ingredients'
+    | '/quiz'
     | '/shop'
     | '/wishlist'
     | '/ingredients/$slug'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/ingredients'
+    | '/quiz'
     | '/shop'
     | '/wishlist'
     | '/ingredients/$slug'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   IngredientsRoute: typeof IngredientsRouteWithChildren
+  QuizRoute: typeof QuizRoute
   ShopRoute: typeof ShopRouteWithChildren
   WishlistRoute: typeof WishlistRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ingredients': {
@@ -260,6 +280,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   IngredientsRoute: IngredientsRouteWithChildren,
+  QuizRoute: QuizRoute,
   ShopRoute: ShopRouteWithChildren,
   WishlistRoute: WishlistRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
