@@ -3,6 +3,9 @@ import { PageShell } from "@/components/shop/PageShell";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Breadcrumb } from "@/components/shop/Breadcrumb";
 import { getCategory, productsInCategory } from "@/lib/store/catalog";
+import type { CategorySlug } from "@/lib/store/types";
+
+type CategoryLoader = { category: { slug: CategorySlug; name: string; emoji: string; blurb: string } };
 
 export const Route = createFileRoute("/shop/$category")({
   loader: ({ params }) => {
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/shop/$category")({
 });
 
 function CategoryPage() {
-  const { category } = Route.useLoaderData();
+  const { category } = Route.useLoaderData() as CategoryLoader;
   const items = productsInCategory(category.slug);
   return (
     <PageShell>
