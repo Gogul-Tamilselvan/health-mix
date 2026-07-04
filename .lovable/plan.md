@@ -1,63 +1,86 @@
-# Premium Health Mix Brand — Homepage Build
 
-Build a polished D2C wellness homepage that feels like a premium Ayurvedic brand (not a grocery store), using the exact palette, typography, and section order provided.
+# Full Storefront Build (Frontend-only)
 
-## Design foundation
+Extend the current homepage into a real, browseable shop. No backend — cart, wishlist, orders, and auth are simulated in `localStorage` via typed React contexts. All new pages match the existing premium Ayurvedic aesthetic (tokens in `src/styles.css`, Poppins/Inter/Manrope, 16px radius, earthy palette).
 
-Update `src/styles.css` with the specified tokens:
-- `--primary` #3A7D44 (deep green), `--leaf` #5E9C5A, `--turmeric` #D9A441, `--beige` #F6F2E8, `--earth` #6B4F3A, `--background` #FAF9F5, `--foreground` #1D1D1D
-- Register earthy gradients (`--gradient-hero`, `--gradient-turmeric`), soft natural shadows, 16px base radius, pill CTA radius
-- Load Poppins (headings), Inter (body), Manrope (numerics) via `<link>` tags in `__root.tsx` head; set font-family utilities via `@theme`
-- Global `@layer base` for smooth 300ms transitions, container max-width 1440px, 8px spacing rhythm
+## 1. State layer (contexts + localStorage)
 
-Update `__root.tsx` head: real title/description/OG ("Poushtiq-style" premium Indian health mix brand), Google Fonts preconnect + stylesheet links.
+Create `src/lib/store/` with:
 
-## Homepage sections (single route: `src/routes/index.tsx`)
+- `types.ts` — `Product`, `Ingredient`, `CartItem`, `WishlistItem`, `Order`, `User`, `Address`.
+- `catalog.ts` — 16 products (2 per Shop-by-Goal category × 8 goals), each with slug, name, category, price, MRP, rating, hero image, gallery (reuse existing product-*.jpg + variants), short + long description, benefits, ingredient slugs, nutrition table, FAQ, "how to use". Ingredients (14) with slug, name, image, benefits, sourcing, uses-in-mixes.
+- `CartContext.tsx` — items[{productId, qty}], add/remove/updateQty/clear, subtotal, shipping (free > ₹499), total. Persist to `poushtiq.cart`.
+- `WishlistContext.tsx` — Set<productId>, toggle. Persist to `poushtiq.wishlist`.
+- `AuthContext.tsx` — mock signup/login/logout, current user, orders[]. Persist to `poushtiq.auth`. Passwords hashed with a trivial obfuscation (clearly labeled as demo, not real security).
+- Providers wrapped in `__root.tsx` around `<Outlet />`.
 
-Replace placeholder. Compose from small components under `src/components/home/`:
+Header cart/wishlist/account icons wired to real counts + dropdowns.
 
-1. `AnnouncementBar` — thin turmeric strip, 3 rotating trust items
-2. `Header` — sticky, glass blur on scroll, logo + primary nav (Shop, Health Mix, Kids, Women's Health, Diabetic, Recipes, Blog, About) + search/wishlist/account/cart icons
-3. `Hero` — split layout, left headline "Healthy Living Starts With Every Spoon" + dual CTAs, right hero pouch image with floating ingredient chips (ragi, almond, dates, cardamom, dry ginger, cashew), leaf pattern background, soft farm gradient
-4. `ShopByGoal` — 8 circular cards (Weight Gain, Kids Growth, Immunity, Pregnancy, Diabetes Care, Protein, Women's Health, Senior Nutrition) with hover lift
-5. `BestSellers` — 4 large product cards (image, rating, name, benefits chips, ₹ price, Add to Cart, quick-view/wishlist icons); 24px radius, organic + best-seller badges
-6. `WhyChooseUs` — 4 feature cards (100% Natural, No Artificial Sugar, Stone Ground, Traditional Recipe) with outline icons
-7. `IngredientShowcase` — horizontal scroll carousel of 10 ingredient cards (Ragi, Foxtail Millet, Almond, Dates, Cardamom, Dry Ginger, Cashew, Palm Jaggery, Horse Gram, Green Gram)
-8. `NutritionComparison` — two-column comparison table (Our Mix vs Commercial Powder) with checkmarks
-9. `HowToPrepare` — 3-step illustrated flow (Add 2 tbsp → Mix milk/water → Enjoy)
-10. `Testimonials` — 3 large review cards with customer photo, 5 stars, quote, name, location
-11. `Recipes` — 6-card grid (Dosa, Porridge, Smoothie, Laddu, Pancake, Energy Balls)
-12. `BrandStory` — split layout, farmer image left, "Rooted in Tradition — Since 1998" copy right
-13. `Blog` — 4 article previews
-14. `InstagramGallery` — 6-image grid with hover overlay
-15. `Newsletter` — full-width earthy gradient band with email capture
-16. `Footer` — 5 link columns + payment badges + certificates strip
+## 2. New routes (file-based)
 
-## Motion
+```
+src/routes/
+  shop.tsx                       -> /shop  (PLP, all products, filter by goal)
+  shop.$category.tsx             -> /shop/kids-growth etc.
+  product.$slug.tsx              -> /product/ragi-kids-mix
+  ingredients.tsx                -> /ingredients (grid)
+  ingredients.$slug.tsx          -> /ingredients/ragi
+  quiz.tsx                       -> /quiz (Health Calculator)
+  cart.tsx                       -> /cart
+  checkout.tsx                   -> /checkout (multi-step)
+  order-success.$orderId.tsx     -> /order-success/POU-12345
+  account.tsx                    -> /account (layout with tabs: Profile, Orders, Addresses, Wishlist)
+  auth.login.tsx                 -> /auth/login
+  auth.signup.tsx                -> /auth/signup
+  wishlist.tsx                   -> /wishlist
+```
 
-Use `framer-motion` (already available) for: floating hero ingredient chips (gentle y-loop), scroll-reveal fade-ups on sections, card hover lift, ingredient carousel slide-in. Keep 300ms easings.
+Each route file gets its own `head()` with unique title + description + og tags.
 
-## Imagery
+## 3. Page details
 
-Generate premium food/farm photography with `imagegen` (standard quality) into `src/assets/`:
-- Hero pouch on organic backdrop
-- 8 goal circle thumbnails (small)
-- 4 best-seller pouches
-- 10 ingredient close-ups
-- Farmer/village brand story image
-- 6 recipe dish photos
-- 6 instagram lifestyle squares
+**PLP `/shop` + `/shop/$category`**: sticky filter rail (goal, price range, dietary tags), sort dropdown (popular/price/rating), 3-column product grid, breadcrumb, hero band per category.
 
-Batch generation to keep it manageable; use `fast` tier for thumbnails, `standard` for hero and story.
+**PDP `/product/$slug`**: 2-col layout — left gallery with thumbnails, right info (badges, rating, price w/ MRP strike, pack size selector, qty stepper, Add to Cart + Wishlist buttons, trust chips), tabs below (Description, Nutrition Facts table, Ingredients w/ links to ingredient pages, How to Use, FAQ, Reviews), "You may also like" 4-card rail.
 
-## Technical notes
+**Ingredient pages `/ingredients/$slug`**: hero image, benefits chips, sourcing story (farm partner, region), "used in these mixes" grid linking to products.
 
-- All colors via CSS tokens; no hardcoded hex in components
-- Product/ingredient data as typed arrays in `src/lib/home-data.ts`
-- Reuse shadcn `Button`, `Card`, `Badge`, `Carousel` where they fit; restyle with `cva` variants for the premium pill/rounded look
-- No backend; static content only (matches "UI change" scope)
-- Route file only in `src/routes/index.tsx`; head() stays on `__root.tsx` (home inherits)
+**Health Calculator `/quiz`**: 5-step Framer Motion stepper — Goal, Age group, Gender, Dietary preference, Activity level. On submit, scores every product against inputs and shows top 3 with reasoning + Add to Cart.
 
-## Out of scope (this pass)
+**Cart `/cart`**: line items with image/qty/subtotal, coupon field (accepts `POUSHTIQ10`), order summary card, "Proceed to Checkout" CTA. Empty state.
 
-Product detail page, cart logic, auth, blog article pages, ingredient detail pages, health calculator. Homepage-only build — deeper pages can follow.
+**Checkout `/checkout`**: 3 accordion steps — Contact (email, phone), Shipping (address form w/ Zod validation), Payment (radio: COD / Card / UPI — all mocked, card fields are display-only). Sticky order summary. On "Place Order": generate `POU-{6-digit}`, push to `auth.orders`, clear cart, navigate to `/order-success/$orderId`.
+
+**Order success**: confetti-free calm success card, order number, itemized summary, delivery ETA, "Continue Shopping" + "View Orders".
+
+**Auth `/auth/login`, `/auth/signup`**: split screen — left form (react-hook-form + Zod), right brand imagery panel. Signup collects name/email/password. Redirects to `?redirect=` param or `/account`. Wishlist/cart survive login (merge guest → user).
+
+**Account `/account`**: sidebar tabs, orders list w/ status pills, address book (CRUD), profile edit, wishlist tab reuses wishlist grid.
+
+**Wishlist `/wishlist`**: grid of saved products, "Move to Cart" per card.
+
+## 4. Header + Footer updates
+
+- Header cart icon opens a slide-over Sheet (`components/ui/sheet`) with mini-cart preview + "View cart" + "Checkout".
+- Account icon: dropdown — signed-out shows Login/Signup; signed-in shows Account/Orders/Wishlist/Logout.
+- Nav categories become real Links to `/shop/$category`.
+- Footer product columns link to real routes.
+
+## 5. Shared components (`src/components/shop/`)
+
+`ProductCard`, `ProductGrid`, `PriceBlock`, `RatingStars`, `QtyStepper`, `Breadcrumb`, `EmptyState`, `MiniCartSheet`, `AccountShell`.
+
+## 6. Technical notes
+
+- No new backend, no Cloud, no payments SDK. A banner on `/checkout` clearly states "Demo checkout — no real payment is taken."
+- All prices in ₹, `font-num` for numerics.
+- `useServerFn` / server functions not used — everything is client-side.
+- Every route sets `head()` with real title/description.
+- `errorComponent` + `notFoundComponent` on data-driven routes (`product.$slug`, `ingredients.$slug`, `shop.$category`) throw `notFound()` on unknown slugs.
+- Route architecture follows TanStack conventions; no hash anchors for these top-level pages.
+- Reuse existing product images; generate 8 extra pouch variants + missing ingredient/goal thumbnails only if slots are empty.
+
+## Out of scope
+
+Real payments, real accounts, real inventory, real reviews submission (reviews are static per-product), blog article pages, admin.
+
