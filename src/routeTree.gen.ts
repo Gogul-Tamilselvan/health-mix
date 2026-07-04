@@ -11,12 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as IngredientsRouteImport } from './routes/ingredients'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopCategoryRouteImport } from './routes/shop.$category'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as OrderSuccessOrderIdRouteImport } from './routes/order-success.$orderId'
+import { Route as IngredientsSlugRouteImport } from './routes/ingredients.$slug'
 
 const WishlistRoute = WishlistRouteImport.update({
   id: '/wishlist',
@@ -26,6 +28,11 @@ const WishlistRoute = WishlistRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IngredientsRoute = IngredientsRouteImport.update({
+  id: '/ingredients',
+  path: '/ingredients',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -58,13 +65,20 @@ const OrderSuccessOrderIdRoute = OrderSuccessOrderIdRouteImport.update({
   path: '/order-success/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IngredientsSlugRoute = IngredientsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => IngredientsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/ingredients': typeof IngredientsRouteWithChildren
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
+  '/ingredients/$slug': typeof IngredientsSlugRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/product/$slug': typeof ProductSlugRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -73,8 +87,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/ingredients': typeof IngredientsRouteWithChildren
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
+  '/ingredients/$slug': typeof IngredientsSlugRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/product/$slug': typeof ProductSlugRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -84,8 +100,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/ingredients': typeof IngredientsRouteWithChildren
   '/shop': typeof ShopRouteWithChildren
   '/wishlist': typeof WishlistRoute
+  '/ingredients/$slug': typeof IngredientsSlugRoute
   '/order-success/$orderId': typeof OrderSuccessOrderIdRoute
   '/product/$slug': typeof ProductSlugRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -96,8 +114,10 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/ingredients'
     | '/shop'
     | '/wishlist'
+    | '/ingredients/$slug'
     | '/order-success/$orderId'
     | '/product/$slug'
     | '/shop/$category'
@@ -106,8 +126,10 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/ingredients'
     | '/shop'
     | '/wishlist'
+    | '/ingredients/$slug'
     | '/order-success/$orderId'
     | '/product/$slug'
     | '/shop/$category'
@@ -116,8 +138,10 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/ingredients'
     | '/shop'
     | '/wishlist'
+    | '/ingredients/$slug'
     | '/order-success/$orderId'
     | '/product/$slug'
     | '/shop/$category'
@@ -127,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  IngredientsRoute: typeof IngredientsRouteWithChildren
   ShopRoute: typeof ShopRouteWithChildren
   WishlistRoute: typeof WishlistRoute
   OrderSuccessOrderIdRoute: typeof OrderSuccessOrderIdRoute
@@ -147,6 +172,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ingredients': {
+      id: '/ingredients'
+      path: '/ingredients'
+      fullPath: '/ingredients'
+      preLoaderRoute: typeof IngredientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -191,8 +223,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderSuccessOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ingredients/$slug': {
+      id: '/ingredients/$slug'
+      path: '/$slug'
+      fullPath: '/ingredients/$slug'
+      preLoaderRoute: typeof IngredientsSlugRouteImport
+      parentRoute: typeof IngredientsRoute
+    }
   }
 }
+
+interface IngredientsRouteChildren {
+  IngredientsSlugRoute: typeof IngredientsSlugRoute
+}
+
+const IngredientsRouteChildren: IngredientsRouteChildren = {
+  IngredientsSlugRoute: IngredientsSlugRoute,
+}
+
+const IngredientsRouteWithChildren = IngredientsRoute._addFileChildren(
+  IngredientsRouteChildren,
+)
 
 interface ShopRouteChildren {
   ShopCategoryRoute: typeof ShopCategoryRoute
@@ -208,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  IngredientsRoute: IngredientsRouteWithChildren,
   ShopRoute: ShopRouteWithChildren,
   WishlistRoute: WishlistRoute,
   OrderSuccessOrderIdRoute: OrderSuccessOrderIdRoute,
