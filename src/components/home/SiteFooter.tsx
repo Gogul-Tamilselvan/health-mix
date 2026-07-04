@@ -1,13 +1,45 @@
 import { Instagram, Facebook, Youtube, Leaf } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
-const cols = [
+type Col = { title: string; links: { label: string; to: string; params?: Record<string, string> }[] };
+const cols: Col[] = [
   {
-    title: "Products",
-    links: ["Kids Growth Mix", "Women's Wellness", "Diabetic Care", "Immunity Boost", "Senior Nutrition"],
+    title: "Shop",
+    links: [
+      { label: "Kids Growth", to: "/shop/$category", params: { category: "kids-growth" } },
+      { label: "Women's Health", to: "/shop/$category", params: { category: "womens-health" } },
+      { label: "Diabetic Care", to: "/shop/$category", params: { category: "diabetes-care" } },
+      { label: "Immunity", to: "/shop/$category", params: { category: "immunity" } },
+      { label: "Senior Nutrition", to: "/shop/$category", params: { category: "senior-nutrition" } },
+    ],
   },
-  { title: "Company", links: ["Our Story", "Farmers", "Sustainability", "Press", "Careers"] },
-  { title: "Support", links: ["Shipping", "Returns", "FAQs", "Contact", "Track Order"] },
-  { title: "Explore", links: ["Recipes", "Journal", "Health Calculator", "Doctor Panel", "Awards"] },
+  {
+    title: "Explore",
+    links: [
+      { label: "All products", to: "/shop" },
+      { label: "Ingredient stories", to: "/ingredients" },
+      { label: "Health calculator", to: "/quiz" },
+      { label: "Wishlist", to: "/wishlist" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Sign in", to: "/auth/login" },
+      { label: "Create account", to: "/auth/signup" },
+      { label: "My account", to: "/account" },
+      { label: "Cart", to: "/cart" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { label: "Shipping", to: "/shop" },
+      { label: "Returns", to: "/shop" },
+      { label: "FAQs", to: "/shop" },
+      { label: "Contact", to: "/shop" },
+    ],
+  },
 ];
 
 export function SiteFooter() {
@@ -43,10 +75,14 @@ export function SiteFooter() {
               <h4 className="font-display text-sm font-semibold text-foreground">{c.title}</h4>
               <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
                 {c.links.map((l) => (
-                  <li key={l}>
-                    <a href="#" className="transition-colors hover:text-primary">
-                      {l}
-                    </a>
+                  <li key={l.label}>
+                    <Link
+                      to={l.to}
+                      params={l.params as never}
+                      className="transition-colors hover:text-primary"
+                    >
+                      {l.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
