@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { QtyStepper } from "@/components/shop/QtyStepper";
 import { RatingStars } from "@/components/shop/RatingStars";
 import { getProduct, getCategory, getIngredient, inr, productsInCategory } from "@/lib/store/catalog";
+import type { Product } from "@/lib/store/types";
 import { useCart } from "@/lib/store/CartContext";
 import { useWishlist } from "@/lib/store/WishlistContext";
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/product/$slug")({
   loader: ({ params }) => {
     const p = getProduct(params.slug);
     if (!p) throw notFound();
-    return { product: p };
+    return { product: p as Product };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
